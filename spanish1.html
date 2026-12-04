@@ -4,653 +4,385 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Spanish 1 Endless Drill</title>
-<style>
-  :root{
-    --bg:#1a1025;
-    --panel:#241833;
-    --panel2:#2c1f40;
-    --border:#40305a;
-    --text:#f5ecf8;
-    --muted:#b49bc7;
-    --accent:#ff6b6b;
-    --accent2:#ffc857;
-    --warn:#ffb454;
-    --danger:#ff6b81;
-    --good:#4fd6a8;
-    --radius:14px;
-  }
-  *{box-sizing:border-box;}
-  html,body{height:100%;}
-  body{
-    margin:0;
-    background:radial-gradient(1200px 800px at 20% -10%, #351e4d 0%, var(--bg) 55%) fixed;
-    color:var(--text);
-    font-family:"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    padding:28px 16px 60px;
-  }
-  .wrap{ width:100%; max-width:820px; }
-  header{ text-align:center; margin-bottom:18px; }
-  header h1{
-    margin:0 0 4px;
-    font-size:1.7rem;
-    letter-spacing:0.2px;
-    background:linear-gradient(90deg, var(--accent), var(--accent2));
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-  }
-  header p{ margin:0; color:var(--muted); font-size:0.92rem; }
-
-  .statsbar{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    justify-content:center;
-    margin:18px 0 16px;
-  }
-  .stat{
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:8px 14px;
-    min-width:88px;
-    text-align:center;
-  }
-  .stat .num{ font-size:1.15rem; font-weight:700; color:var(--accent); }
-  .stat .lbl{ font-size:0.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px;}
-
-  details.filters{
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:12px;
-    padding:10px 16px;
-    margin-bottom:18px;
-  }
-  details.filters summary{
-    cursor:pointer;
-    color:var(--muted);
-    font-size:0.85rem;
-    outline:none;
-  }
-  .filter-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
-    gap:8px 16px;
-    margin-top:12px;
-  }
-  .filter-grid label{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    font-size:0.88rem;
-    color:var(--text);
-    cursor:pointer;
-  }
-  .filter-grid input{ accent-color: var(--accent); width:16px; height:16px; }
-
-  .card{
-    background:linear-gradient(180deg, var(--panel2), var(--panel));
-    border:1px solid var(--border);
-    border-radius:var(--radius);
-    padding:26px 24px 22px;
-    box-shadow:0 12px 30px -14px rgba(0,0,0,0.6);
-  }
-  .card-top{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:14px;
-    flex-wrap:wrap;
-    gap:8px;
-  }
-  .badge{
-    display:inline-block;
-    background:rgba(255,107,107,0.15);
-    color:var(--accent);
-    border:1px solid rgba(255,107,107,0.35);
-    padding:3px 10px;
-    border-radius:999px;
-    font-size:0.72rem;
-    font-weight:600;
-    letter-spacing:0.03em;
-  }
-  .timer{
-    font-variant-numeric:tabular-nums;
-    color:var(--muted);
-    font-size:0.85rem;
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:999px;
-    padding:3px 10px;
-  }
-  .timer.running{ color:var(--accent2); }
-
-  .problem{
-    font-size:1.32rem;
-    line-height:1.65;
-    padding:14px 4px 6px;
-    min-height:70px;
-  }
-  .problem .es{ color:var(--accent2); font-weight:700; }
-  .problem small{ display:block; margin-top:6px; font-size:0.7rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
-
-  .hint-area{ margin-top:10px; }
-  .hint-box{
-    background:rgba(255,180,84,0.08);
-    border:1px solid rgba(255,180,84,0.3);
-    border-radius:10px;
-    padding:10px 14px;
-    margin-bottom:8px;
-    font-size:0.92rem;
-    color:#ffd9a0;
-    animation:fadeIn 0.25s ease;
-  }
-  .hint-box .hnum{ font-weight:700; margin-right:6px; color:var(--warn); }
-  .answer-box{
-    background:rgba(79,214,168,0.09);
-    border:1px solid rgba(79,214,168,0.35);
-    border-radius:10px;
-    padding:12px 14px;
-    margin-top:8px;
-    font-size:1.05rem;
-    color:#bdf3dd;
-    animation:fadeIn 0.25s ease;
-  }
-  .answer-box .albl{ font-weight:700; color:var(--good); margin-right:6px; }
-  @keyframes fadeIn{ from{opacity:0; transform:translateY(-3px);} to{opacity:1; transform:translateY(0);} }
-
-  .controls{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    margin-top:20px;
-  }
-  button{
-    font-family:inherit;
-    font-size:0.9rem;
-    font-weight:600;
-    padding:10px 16px;
-    border-radius:10px;
-    border:1px solid var(--border);
-    background:var(--panel);
-    color:var(--text);
-    cursor:pointer;
-    transition:transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
-  }
-  button:hover{ transform:translateY(-1px); border-color:var(--accent); }
-  button:active{ transform:translateY(0); }
-  button:disabled{ opacity:0.4; cursor:not-allowed; transform:none; }
-  button.primary{ background:var(--accent); border-color:var(--accent); color:#1a1025; }
-  button.primary:hover{ background:#ff8a8a; }
-  button.ghost{ background:transparent; }
-  .assess{ display:flex; gap:10px; margin-top:14px; }
-  button.right{ background:rgba(79,214,168,0.15); border-color:var(--good); color:var(--good); }
-  button.right:hover{ background:rgba(79,214,168,0.28); }
-  button.wrong{ background:rgba(255,107,129,0.15); border-color:var(--danger); color:var(--danger); }
-  button.wrong:hover{ background:rgba(255,107,129,0.28); }
-
-  footer{ margin-top:22px; text-align:center; color:var(--muted); font-size:0.78rem; }
-</style>
+<meta name="description" content="Unlimited beginner Spanish practice: vocabulary, numbers, el/la, gustar, question words and present-tense verbs.">
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <div class="wrap">
+  <nav class="topnav">
+    <a href="index.html">← All levels</a>
+    <a href="spanish2.html">Spanish 2 →</a>
+  </nav>
   <header>
     <h1>Spanish 1 Endless Drill</h1>
-    <p>An unlimited stream of beginner Spanish problems, with progressive hints. Built for speed practice, flashcard-style.</p>
+    <p>Unlimited beginner practice. Type your answer or pick a choice, use hints when you're stuck, and missed problems will come back for review.</p>
   </header>
-
-  <div class="statsbar">
-    <div class="stat"><div class="num" id="statSeen">0</div><div class="lbl">Seen</div></div>
-    <div class="stat"><div class="num" id="statCorrect">0</div><div class="lbl">Correct</div></div>
-    <div class="stat"><div class="num" id="statStreak">0</div><div class="lbl">Streak</div></div>
-    <div class="stat"><div class="num" id="statBest">0</div><div class="lbl">Best streak</div></div>
-    <div class="stat"><div class="num" id="statAvg">–</div><div class="lbl">Avg time</div></div>
-  </div>
-
-  <details class="filters" open>
-    <summary>Topics included (uncheck any you want to skip)</summary>
-    <div class="filter-grid" id="filterGrid"></div>
-  </details>
-
-  <div class="card">
-    <div class="card-top">
-      <span class="badge" id="catBadge">Loading…</span>
-      <span class="timer" id="timerDisplay">0:00</span>
-    </div>
-    <div class="problem" id="problemText">Getting your first problem ready…</div>
-
-    <div class="hint-area" id="hintArea"></div>
-
-    <div class="controls">
-      <button class="primary" id="hintBtn">Show Hint (1/3)</button>
-      <button id="answerBtn">Show Answer</button>
-      <button class="ghost" id="skipBtn">Skip / New Problem</button>
-    </div>
-
-    <div class="assess" id="assessArea" style="display:none;">
-      <button class="right" id="rightBtn">✓ I got it right</button>
-      <button class="wrong" id="wrongBtn">✗ I missed it</button>
-    </div>
-  </div>
-
-  <footer>Stats reset when you reload the page — it's all in-memory, just for this session's practice run.</footer>
+  <main id="drill"></main>
 </div>
 
+<script src="assets/drill.js"></script>
 <script>
-/* ============================ helpers ============================ */
-function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-function randChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-function sampleWithout(arr, exclude, n) {
-  const pool = arr.filter(x => x !== exclude);
-  const out = [];
-  while (out.length < n && pool.length) {
-    const idx = Math.floor(Math.random() * pool.length);
-    out.push(pool.splice(idx, 1)[0]);
-  }
-  return out;
-}
+const { randInt, randChoice, shuffle, choicesFrom, formTable, vocab, conj } = Drill;
 
-/* ============================ VOCAB DATA ============================ */
-/* [spanish, english, gender] gender only set where relevant (nouns) */
+/* ============================ VOCABULARY ============================ */
 const colors = [
   ["rojo","red"], ["azul","blue"], ["verde","green"], ["amarillo","yellow"],
-  ["negro","black"], ["blanco","white"], ["morado","purple"], ["naranja","orange"],
-  ["rosado","pink"], ["gris","gray"], ["marrón","brown"]
+  ["negro","black"], ["blanco","white"], ["morado","purple"], ["anaranjado / naranja","orange"],
+  ["rosado / rosa","pink"], ["gris","gray"], ["marrón / café","brown"]
 ];
 const animals = [
-  ["perro","dog"], ["gato","cat"], ["pájaro","bird"], ["pez","fish"],
-  ["caballo","horse"], ["vaca","cow"], ["oveja","sheep"], ["ratón","mouse"],
-  ["león","lion"], ["oso","bear"], ["conejo","rabbit"], ["elefante","elephant"]
+  ["el perro","dog"], ["el gato","cat"], ["el pájaro","bird"], ["el pez","fish"],
+  ["el caballo","horse"], ["la vaca","cow"], ["la oveja","sheep"], ["el ratón","mouse"],
+  ["el león","lion"], ["el oso","bear"], ["el conejo","rabbit"], ["el elefante","elephant"],
+  ["la tortuga","turtle"], ["el mono","monkey"]
 ];
 const food = [
-  ["manzana","apple"], ["pan","bread"], ["queso","cheese"], ["pollo","chicken"],
-  ["arroz","rice"], ["huevo","egg"], ["sopa","soup"], ["fruta","fruit"],
-  ["verdura","vegetable"], ["café","coffee"], ["leche","milk"], ["agua","water"],
-  ["carne","meat"], ["pastel","cake"]
+  ["la manzana","apple"], ["el pan","bread"], ["el queso","cheese"], ["el pollo","chicken"],
+  ["el arroz","rice"], ["el huevo","egg"], ["la sopa","soup"], ["la fruta","fruit"],
+  ["la verdura","vegetable"], ["el café","coffee"], ["la leche","milk"], ["el agua","water"],
+  ["la carne","meat"], ["el pastel","cake"], ["el jugo","juice"], ["la ensalada","salad"]
 ];
 const family = [
-  ["madre","mother"], ["padre","father"], ["hermano","brother"], ["hermana","sister"],
-  ["abuelo","grandfather"], ["abuela","grandmother"], ["hijo","son"], ["hija","daughter"],
-  ["tío","uncle"], ["tía","aunt"], ["primo","cousin (m)"], ["prima","cousin (f)"]
+  ["la madre","mother"], ["el padre","father"], ["el hermano","brother"], ["la hermana","sister"],
+  ["el abuelo","grandfather"], ["la abuela","grandmother"], ["el hijo","son"], ["la hija","daughter"],
+  ["el tío","uncle"], ["la tía","aunt"], ["el primo","cousin (male)"], ["la prima","cousin (female)"],
+  ["los padres","parents"], ["el esposo","husband"], ["la esposa","wife"]
 ];
 const houseWords = [
-  ["casa","house"], ["mesa","table"], ["silla","chair"], ["libro","book"],
-  ["puerta","door"], ["ventana","window"], ["cama","bed"], ["cocina","kitchen"],
-  ["baño","bathroom"], ["coche","car"]
+  ["la casa","house"], ["la mesa","table"], ["la silla","chair"], ["el libro","book"],
+  ["la puerta","door"], ["la ventana","window"], ["la cama","bed"], ["la cocina","kitchen"],
+  ["el baño","bathroom"], ["el coche / el carro","car"], ["el dormitorio / la habitación","bedroom"],
+  ["la sala","living room"]
 ];
 const clothing = [
-  ["camisa","shirt"], ["pantalones","pants"], ["zapatos","shoes"],
-  ["sombrero","hat"], ["vestido","dress"], ["chaqueta","jacket"]
+  ["la camisa","shirt"], ["los pantalones","pants"], ["los zapatos","shoes"],
+  ["el sombrero","hat"], ["el vestido","dress"], ["la chaqueta","jacket"],
+  ["la falda","skirt"], ["los calcetines","socks"], ["la camiseta","T-shirt"], ["el abrigo","coat"]
 ];
 const phrases = [
   ["hola","hello"], ["adiós","goodbye"], ["por favor","please"], ["gracias","thank you"],
-  ["de nada","you're welcome"], ["buenos días","good morning"], ["buenas noches","good night"],
-  ["¿cómo estás?","how are you?"], ["lo siento","I'm sorry"], ["mucho gusto","nice to meet you"],
-  ["¿cómo te llamas?","what is your name?"], ["me llamo...","my name is..."], ["hasta luego","see you later"]
+  ["de nada","you're welcome"], ["buenos días","good morning"], ["buenas tardes","good afternoon"],
+  ["buenas noches","good evening / good night"], ["¿cómo estás?","how are you?"], ["lo siento","I'm sorry"],
+  ["mucho gusto","nice to meet you"], ["¿cómo te llamas?","what's your name?"], ["me llamo...","my name is..."],
+  ["hasta luego","see you later"], ["¿qué tal?","how's it going?"], ["¿de dónde eres?","where are you from?"],
+  ["perdón / con permiso","excuse me"], ["¿cuántos años tienes?","how old are you?"]
 ];
-const days = [
-  ["lunes","Monday"], ["martes","Tuesday"], ["miércoles","Wednesday"], ["jueves","Thursday"],
-  ["viernes","Friday"], ["sábado","Saturday"], ["domingo","Sunday"]
-];
-const months = [
-  ["enero","January"], ["febrero","February"], ["marzo","March"], ["abril","April"],
-  ["mayo","May"], ["junio","June"], ["julio","July"], ["agosto","August"],
-  ["septiembre","September"], ["octubre","October"], ["noviembre","November"], ["diciembre","December"]
-];
+const days = ["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
+const daysEn = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const months = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const monthsEn = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
-/* nouns tagged with article, for the el/la drill */
-const genderedNouns = [
-  ["casa","house","la"], ["libro","book","el"], ["mesa","table","la"], ["perro","dog","el"],
-  ["gato","cat","el"], ["puerta","door","la"], ["coche","car","el"], ["ventana","window","la"],
-  ["agua","water","el"], ["mano","hand","la"], ["día","day","el"], ["problema","problem","el"],
-  ["ciudad","city","la"], ["playa","beach","la"], ["mapa","map","el"], ["clase","class","la"],
-  ["hombre","man","el"], ["mujer","woman","la"], ["papel","paper","el"], ["nación","nation","la"]
-];
-
-/* verbs */
-const pronouns = [
-  ["yo","I"], ["tú","you (informal)"], ["él/ella","he/she"], ["nosotros","we"], ["ellos/ellas","they"]
-];
-const irregular = {
-  ser:    { en:"to be (identity/traits)",  forms:["soy","eres","es","somos","son"] },
-  estar:  { en:"to be (location/state)",    forms:["estoy","estás","está","estamos","están"] },
-  tener:  { en:"to have",                   forms:["tengo","tienes","tiene","tenemos","tienen"] },
-  ir:     { en:"to go",                     forms:["voy","vas","va","vamos","van"] },
-  hacer:  { en:"to do/make",                forms:["hago","haces","hace","hacemos","hacen"] },
-  querer: { en:"to want",                   forms:["quiero","quieres","quiere","queremos","quieren"] }
-};
-const regularVerbs = [
-  { inf:"hablar", en:"to speak", endings:["o","as","a","amos","an"] },
-  { inf:"comer",  en:"to eat",   endings:["o","es","e","emos","en"] },
-  { inf:"vivir",  en:"to live",  endings:["o","es","e","imos","en"] },
-  { inf:"estudiar", en:"to study", endings:["o","as","a","amos","an"] },
-  { inf:"leer",   en:"to read",  endings:["o","es","e","emos","en"] },
-  { inf:"escribir", en:"to write", endings:["o","es","e","imos","en"] }
-];
-
-/* ============================ VOCABULARY GENERATORS ============================ */
-function genVocabDrill(bank, categoryLabel) {
-  const [word, meaning] = randChoice(bank);
-  const toSpanish = Math.random() < 0.5;
-  const prompt = toSpanish ? meaning : word;
-  const answer = toSpanish ? word : meaning;
-  const otherWords = sampleWithout(bank.map(b => b[0]), word, 3);
-  return {
-    category: `Vocabulary &middot; ${categoryLabel}`,
-    prompt: toSpanish
-      ? `Translate to Spanish:<br><span class="es">"${prompt}"</span>`
-      : `Translate to English:<br><span class="es">"${prompt}"</span>`,
-    hints: toSpanish
-      ? [
-          `This word is in the "${categoryLabel}" group you're studying — picture it before guessing.`,
-          `It starts with the letter "${word[0]}" and has ${word.length} letters.`,
-          `A couple of near neighbors in this set: ${otherWords.slice(0,2).join(", ")} — but not those. It's "${word}".`
-        ]
-      : [
-          `This is a ${categoryLabel.toLowerCase()} word — think about what it looks/sounds like in English.`,
-          `It starts with "${meaning[0]}".`,
-          `Full word: it means "${meaning}".`
-        ],
-    answer: `${answer}`
-  };
+/* ============================ NUMBERS ============================ */
+const UNITS = ["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve",
+  "diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve",
+  "veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"];
+const TENS = { 3:"treinta", 4:"cuarenta", 5:"cincuenta", 6:"sesenta", 7:"setenta", 8:"ochenta", 9:"noventa" };
+function numToEs(n) {
+  if (n < 30) return UNITS[n];
+  if (n === 100) return "cien";
+  const t = TENS[Math.floor(n / 10)], u = n % 10;
+  return u ? `${t} y ${UNITS[u]}` : t;
 }
-
-function genPhrase() {
-  const [es, en] = randChoice(phrases);
-  const toSpanish = Math.random() < 0.5;
-  return {
-    category: "Common Phrases",
-    prompt: toSpanish
-      ? `How do you say this in Spanish?<br><span class="es">"${en}"</span>`
-      : `What does this phrase mean?<br><span class="es">"${es}"</span>`,
-    hints: toSpanish
-      ? [
-          "This is a everyday greeting/courtesy phrase — think of what you'd say meeting someone or leaving.",
-          `It starts with "${es[0]}" and has ${es.split(" ").length} word(s).`,
-          `The full phrase is "${es}".`
-        ]
-      : [
-          "This is a common social phrase used in everyday conversation.",
-          `It's typically used when ${en.includes("?") ? "asking something" : "greeting, thanking, or apologizing"}.`,
-          `It means "${en}".`
-        ],
-    answer: toSpanish ? es : en
-  };
-}
-
 function genNumber() {
-  const n = randInt(0, 100);
-  const spanishNums = {
-    0:"cero",1:"uno",2:"dos",3:"tres",4:"cuatro",5:"cinco",6:"seis",7:"siete",8:"ocho",9:"nueve",10:"diez",
-    11:"once",12:"doce",13:"trece",14:"catorce",15:"quince",16:"dieciséis",17:"diecisiete",18:"dieciocho",19:"diecinueve",20:"veinte",
-    30:"treinta",40:"cuarenta",50:"cincuenta",60:"sesenta",70:"setenta",80:"ochenta",90:"noventa",100:"cien"
-  };
-  const tensWords = {20:"veinti",30:"treinta y ",40:"cuarenta y ",50:"cincuenta y ",60:"sesenta y ",70:"setenta y ",80:"ochenta y ",90:"noventa y "};
-  const ones = ["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve"];
-
-  let word;
-  if (spanishNums[n]) {
-    word = spanishNums[n];
-  } else if (n < 30) {
-    word = "veinti" + ones[n - 20];
-  } else {
-    const tens = Math.floor(n / 10) * 10;
-    word = tensWords[tens] + ones[n % 10];
-  }
-
+  // favor the trickier ranges a bit
+  const n = Math.random() < 0.35 ? randInt(11, 29) : randInt(0, 100);
+  const word = numToEs(n);
   const toSpanish = Math.random() < 0.5;
+  if (toSpanish) {
+    return {
+      category: "Numbers",
+      prompt: `Write this number in Spanish:<br><span class="es">${n}</span>`,
+      hints: [
+        n <= 15 ? "0–15 each have their own word — no pattern, just recall it."
+          : n < 30 ? "16–29 are written as ONE word: <b>dieci-</b> (16–19) or <b>veinti-</b> (21–29). Watch for accents on 16, 22, 23 and 26."
+          : n % 10 === 0 ? "Round tens have their own word (treinta, cuarenta, cincuenta…)."
+          : "31 and up: [tens] + <b>y</b> + [ones], e.g. 45 = cuarenta y cinco.",
+        `It starts with <b>${word.slice(0, 3)}…</b>`,
+        `Fill in the blanks: <b>${Drill.mask(word)}</b>`
+      ],
+      answer: word,
+      sayAnswer: word
+    };
+  }
   return {
     category: "Numbers",
-    prompt: toSpanish
-      ? `Write this number in Spanish:<br><span class="es">${n}</span>`
-      : `What number is this?<br><span class="es">"${word}"</span>`,
-    hints: toSpanish
-      ? [
-          n < 16 ? "Numbers 0–15 in Spanish each have their own unique word — no pattern shortcut here, just recall it."
-                  : n < 30 ? "Numbers 16–29 are usually written as ONE word starting with 'dieci-' (16–19) or 'veinti-' (21–29)."
-                  : "Numbers 31+ follow the pattern: [tens word] + 'y' + [ones word], e.g. 45 = cuarenta y cinco.",
-          `It starts with "${word[0]}".`,
-          `The full word is "${word}".`
-        ]
-      : [
-          "Break the word into its number parts if it's a compound (tens + 'y' + ones).",
-          `It's ${n < 20 ? "a number under 20" : n < 100 ? "a two-digit number" : "one hundred"}.`,
-          `It equals ${n}.`
-        ],
-    answer: toSpanish ? word : `${n}`
+    prompt: `What number is this? (type digits)<br><span class="es">${word}</span>`,
+    hints: [
+      "Break compound numbers apart: tens + y + ones.",
+      `It's between ${Math.floor(n / 10) * 10} and ${Math.floor(n / 10) * 10 + 9}.`
+    ],
+    answer: String(n),
+    say: word
   };
 }
 
+/* ============================ DAYS & MONTHS ============================ */
 function genCalendar() {
   const useDays = Math.random() < 0.5;
-  const bank = useDays ? days : months;
-  const label = useDays ? "day of the week" : "month";
-  const [es, en] = randChoice(bank);
-  const toSpanish = Math.random() < 0.5;
+  const es = useDays ? days : months, en = useDays ? daysEn : monthsEn;
+  const label = useDays ? "day" : "month";
+  const i = randInt(0, es.length - 1);
+  const kind = randInt(0, 2);
+  const category = useDays ? "Days of the Week" : "Months";
+  const capsNote = "Days and months are <b>not</b> capitalized in Spanish.";
+  if (kind === 0) {
+    return {
+      category,
+      prompt: `Say this ${label} in Spanish:<br><span class="es">${en[i]}</span>`,
+      hints: [
+        useDays ? "Most day names come from planets: lunes (Moon), martes (Mars), miércoles (Mercury)…" : "Spanish month names are close cousins of the English ones.",
+        `It starts with <b>${es[i].slice(0, 2)}…</b>`,
+        `Fill in the blanks: <b>${Drill.mask(es[i])}</b>`
+      ],
+      answer: es[i], note: capsNote, sayAnswer: es[i]
+    };
+  }
+  if (kind === 1) {
+    return {
+      category,
+      prompt: `What ${label} is this?<br><span class="es">${es[i]}</span>`,
+      hints: [useDays ? "The Spanish week starts on lunes (Monday)." : `It's month number ${i + 1}… but try without counting!`],
+      answer: en[i],
+      choices: choicesFrom(en[i], en),
+      say: es[i]
+    };
+  }
+  const next = (i + 1) % es.length;
+  const q = useDays ? `¿Qué día viene después del ${es[i]}?` : `¿Qué mes viene después de ${es[i]}?`;
   return {
-    category: useDays ? "Days of the Week" : "Months",
-    prompt: toSpanish
-      ? `Translate this ${label} to Spanish:<br><span class="es">"${en}"</span>`
-      : `Translate this ${label} to English:<br><span class="es">"${es}"</span>`,
-    hints: toSpanish
-      ? [
-          useDays ? "Remember, the Spanish week starts with lunes (Monday), not Sunday." : "Spanish month names are close cousins of the English ones, but spelled differently.",
-          `It starts with "${es[0]}".`,
-          `The answer is "${es}". Note: days and months are NOT capitalized in Spanish.`
-        ]
-      : [
-          "Spanish days and months are lowercase, unlike in English.",
-          `It starts with "${en[0]}".`,
-          `The answer is "${en}".`
-        ],
-    answer: toSpanish ? es : en
+    category,
+    prompt: `Answer in Spanish:<br><span class="es">${q}</span><small>Which ${label} comes after ${en[i]}?</small>`,
+    hints: [
+      useDays ? "The week goes lunes, martes, miércoles, jueves, viernes, sábado, domingo." : "Recite the months starting from enero.",
+      `It's ${en[next]}.`
+    ],
+    answer: es[next], note: capsNote, say: q, sayAnswer: es[next]
   };
 }
 
-/* ============================ GRAMMAR: EL / LA ============================ */
+/* ============================ EL / LA ============================ */
+const genderedNouns = [
+  // [noun, english, article, explanation]
+  ["casa","house","la"], ["libro","book","el"], ["mesa","table","la"], ["perro","dog","el"],
+  ["puerta","door","la"], ["coche","car","el", "Nouns ending in -e can go either way; coche is masculine."],
+  ["clase","class","la", "Nouns ending in -e can go either way; clase is feminine."],
+  ["noche","night","la", "Nouns ending in -e can go either way; noche is feminine."],
+  ["hombre","man","el"], ["mujer","woman","la"],
+  ["agua","water","el", "Agua is actually <b>feminine</b> (el agua fría, las aguas), but singular nouns starting with a stressed <b>a-</b> sound take <b>el</b> to avoid “la agua.”"],
+  ["mano","hand","la", "Mano is a famous exception: it ends in -o but is feminine."],
+  ["foto","photo","la", "Foto is short for <i>fotografía</i>, so it stays feminine."],
+  ["moto","motorcycle","la", "Moto is short for <i>motocicleta</i>, so it stays feminine."],
+  ["día","day","el", "Día is a famous exception: it ends in -a but is masculine."],
+  ["mapa","map","el", "Mapa is an exception: ends in -a but is masculine."],
+  ["problema","problem","el", "Many words ending in <b>-ma</b> (from Greek) are masculine: el problema, el tema, el sistema, el idioma."],
+  ["idioma","language","el", "Many words ending in <b>-ma</b> (from Greek) are masculine: el problema, el tema, el sistema, el idioma."],
+  ["tema","topic","el", "Many words ending in <b>-ma</b> (from Greek) are masculine: el problema, el tema, el sistema, el idioma."],
+  ["ciudad","city","la", "Words ending in <b>-dad</b>, <b>-tad</b> and <b>-tud</b> are feminine."],
+  ["universidad","university","la", "Words ending in <b>-dad</b>, <b>-tad</b> and <b>-tud</b> are feminine."],
+  ["nación","nation","la", "Words ending in <b>-ción</b> and <b>-sión</b> are feminine."],
+  ["canción","song","la", "Words ending in <b>-ción</b> and <b>-sión</b> are feminine."],
+  ["papel","paper","el", "Most nouns ending in <b>-l</b> and <b>-r</b> are masculine."],
+  ["lápiz","pencil","el", "Nouns ending in <b>-z</b> vary: el lápiz is masculine, but la luz and la voz are feminine."],
+  ["flor","flower","la", "Flor is an exception to the “-r is masculine” tendency."],
+  ["playa","beach","la"], ["gato","cat","el"], ["ventana","window","la"]
+];
 function genArticle() {
-  const [word, meaning, article] = randChoice(genderedNouns);
-  const isException = ["agua","mano","día","problema","mapa"].includes(word);
+  const [word, meaning, article, why] = randChoice(genderedNouns);
+  const ending = word.slice(-1);
   return {
-    category: "Grammar &middot; el / la",
-    prompt: `What is the correct definite article for:<br><span class="es">"${word}"</span> <small>(${meaning})</small>`,
+    category: "Grammar · el / la",
+    prompt: `Which article goes with this noun?<br><span class="es">___ ${word}</span><small>${meaning}</small>`,
     hints: [
-      "General rule: nouns ending in -o are usually masculine (el); nouns ending in -a are usually feminine (la).",
-      isException
-        ? `"${word}" is one of the common exceptions to that -o/-a rule — don't just go by the ending here.`
-        : `"${word}" ends in "${word.slice(-1)}", which follows the general rule.`,
-      `The correct article is "${article}".`
+      "General rule: -o nouns are usually masculine (el); -a nouns are usually feminine (la). Many other endings have tendencies too.",
+      why ? "Careful — this one is a special case. Don't just trust the ending."
+          : `"${word}" ends in -${ending}, and it follows the general rule.`
     ],
-    answer: `${article} ${word}`
+    answer: article,
+    choices: ["el", "la"],
+    note: `<b>${article} ${word}</b>. ${why || ""}`,
+    sayAnswer: `${article} ${word}`
   };
 }
 
-/* ============================ GRAMMAR: VERB CONJUGATION ============================ */
-function genIrregularVerb() {
-  const keys = Object.keys(irregular);
-  const verb = randChoice(keys);
-  const data = irregular[verb];
-  const pIdx = randInt(0, 4);
-  const [pronoun, pronounEn] = pronouns[pIdx];
-  const answer = data.forms[pIdx];
+/* ============================ QUESTION WORDS ============================ */
+const QWORDS = ["qué","quién","dónde","adónde","cuándo","cómo","cuál","cuánto","cuántos","cuántas","por qué"];
+const questionItems = [
+  { s:"¿___ te llamas?", a:"cómo", en:"What's your name? (lit. How do you call yourself?)" },
+  { s:"¿De ___ eres?", a:"dónde", en:"Where are you from?" },
+  { s:"¿___ es tu cumpleaños?", a:"cuándo", en:"When is your birthday?" },
+  { s:"¿___ años tienes?", a:"cuántos", en:"How old are you? (lit. How many years do you have?)" },
+  { s:"¿___ es tu profesora?", a:"quién", en:"Who is your teacher?" },
+  { s:"¿___ hora es?", a:"qué", en:"What time is it?" },
+  { s:"¿___ estudias español?", a:"por qué", en:"Why do you study Spanish?" },
+  { s:"¿___ es tu color favorito?", a:"cuál", en:"What is your favorite color?" },
+  { s:"¿___ vas después de clase?", a:"adónde", en:"Where are you going after class?" },
+  { s:"¿___ cuesta el libro?", a:"cuánto", en:"How much does the book cost?" },
+  { s:"¿___ hermanas tienes?", a:"cuántas", en:"How many sisters do you have?" },
+  { s:"¿___ está el baño?", a:"dónde", en:"Where is the bathroom?" },
+  { s:"¿___ haces los sábados?", a:"qué", en:"What do you do on Saturdays?" }
+];
+function genQuestion() {
+  const item = randChoice(questionItems);
+  const notes = {
+    "cuál": "Use <b>cuál</b> (not qué) before <i>es/son</i> when choosing from options: ¿Cuál es tu color favorito?",
+    "cuántos": "<b>Cuántos/cuántas</b> agrees with the noun: cuántos años, cuántas hermanas.",
+    "cuántas": "<b>Cuántos/cuántas</b> agrees with the noun: cuántos años, cuántas hermanas.",
+    "adónde": "<b>Adónde</b> = where TO (with motion verbs like ir). <b>Dónde</b> = where (location).",
+    "por qué": "<b>Por qué</b> (two words, accent) = why. <b>Porque</b> (one word) = because."
+  };
   return {
-    category: `Verbs &middot; ${verb} (irregular)`,
-    prompt: `Conjugate <span class="es">"${verb}"</span> <small>(${data.en})</small> for:<br><span class="es">"${pronoun}" (${pronounEn})</span>`,
+    category: "Grammar · Question Words",
+    prompt: `Complete the question:<br><span class="es">${item.s}</span><small>${item.en}</small>`,
     hints: [
-      `"${verb}" is an irregular verb — its forms don't follow the normal -ar/-er/-ir pattern, so this one just has to be memorized.`,
-      `The full present-tense set is: ${pronouns.map((p,i)=>`${p[0]} → ${data.forms[i]}`).join(", ")}.`,
-      `For "${pronoun}", the correct form is "${answer}".`
+      "Question words always carry a written accent: qué, quién, dónde, cuándo, cómo, cuál, cuánto…",
+      `Look at the English: “${item.en.split(" ")[0]}…”`
     ],
-    answer
+    answer: item.a,
+    choices: shuffle([item.a].concat(shuffle(QWORDS.filter(w => w !== item.a)).slice(0, 3))),
+    note: notes[item.a] || "",
+    sayAnswer: item.s.replace("___", item.a).replace(/^¿(\p{L})/u, (m, c) => "¿" + c.toUpperCase())
   };
 }
 
+/* ============================ GUSTAR ============================ */
+const gustarPeople = [
+  { a:"A mí", p:"me", en:"I like" }, { a:"A ti", p:"te", en:"You like" },
+  { a:"A ella", p:"le", en:"She likes" }, { a:"A nosotros", p:"nos", en:"We like" },
+  { a:"A ellos", p:"les", en:"They like" }, { a:"A usted", p:"le", en:"You (formal) like" }
+];
+const gustarThings = [
+  { es:"el chocolate", en:"chocolate", pl:false }, { es:"los perros", en:"dogs", pl:true },
+  { es:"bailar", en:"to dance", pl:false, inf:true }, { es:"las películas de terror", en:"horror movies", pl:true },
+  { es:"la música pop", en:"pop music", pl:false }, { es:"leer", en:"to read", pl:false, inf:true },
+  { es:"los tacos", en:"tacos", pl:true }, { es:"el fútbol", en:"soccer", pl:false },
+  { es:"las matemáticas", en:"math", pl:true }, { es:"nadar", en:"to swim", pl:false, inf:true }
+];
+function genGustar() {
+  const who = randChoice(gustarPeople), what = randChoice(gustarThings);
+  const verb = what.pl ? "gustan" : "gusta";
+  const answer = `${who.p} ${verb}`;
+  const sentence = `${who.a} ___ ${what.es}.`;
+  return {
+    category: "Grammar · Gustar",
+    prompt: `Fill in the blank (pronoun + gustar):<br><span class="es">${sentence}</span><small>${who.en} ${what.en}.</small>`,
+    hints: [
+      "Pick the pronoun for the person: me, te, le, nos, les.",
+      "Gustar agrees with the thing that is liked: <b>gusta</b> + one thing or a verb, <b>gustan</b> + plural things.",
+      `“${what.es}” is ${what.inf ? "a verb (infinitive)" : what.pl ? "plural" : "singular"}, so use <b>${verb}</b>.`
+    ],
+    answer,
+    note: `${who.a} <b>${answer}</b> ${what.es}. The “${who.a}” part is optional and adds emphasis or clarity.`,
+    sayAnswer: `${who.a} ${answer} ${what.es}`
+  };
+}
+
+/* ============================ VERBS (PRESENT) ============================ */
+const pronouns = [
+  ["yo","I"], ["tú","you"], ["él/ella/usted","he/she/you formal"],
+  ["nosotros","we"], ["ellos/ellas/ustedes","they/you all"]
+];
+const ENDINGS = { ar:["o","as","a","amos","an"], er:["o","es","e","emos","en"], ir:["o","es","e","imos","en"] };
+const regularVerbs = [
+  ["hablar","to speak"], ["estudiar","to study"], ["trabajar","to work"], ["bailar","to dance"],
+  ["caminar","to walk"], ["escuchar","to listen"], ["comer","to eat"], ["beber","to drink"],
+  ["leer","to read"], ["aprender","to learn"], ["correr","to run"], ["vivir","to live"],
+  ["escribir","to write"], ["abrir","to open"], ["recibir","to receive"]
+];
 function genRegularVerb() {
-  const verb = randChoice(regularVerbs);
-  const stem = verb.inf.slice(0, -2);
-  const familyLetter = verb.inf.slice(-2, -1);
-  const pIdx = randInt(0, 4);
-  const [pronoun, pronounEn] = pronouns[pIdx];
-  const answer = stem + verb.endings[pIdx];
-  return {
-    category: `Verbs &middot; ${verb.inf} (regular -${familyLetter}r)`,
-    prompt: `Conjugate <span class="es">"${verb.inf}"</span> <small>(${verb.en})</small> for:<br><span class="es">"${pronoun}" (${pronounEn})</span>`,
+  const [inf, en] = randChoice(regularVerbs);
+  const type = inf.slice(-2), stem = inf.slice(0, -2);
+  const i = randInt(0, 4), end = ENDINGS[type][i];
+  const answer = stem + end;
+  return conj({
+    category: `Present · regular -${type}`,
+    verb: inf, en, tense: "present", pronoun: pronouns[i], answer,
     hints: [
-      `"${verb.inf}" is a regular -${familyLetter}r verb — drop the "-${familyLetter}r" ending and add the ending that matches the subject.`,
-      `The stem is "${stem}-". For "${pronoun}", the ending you need is "-${verb.endings[pIdx]}".`,
-      `Putting it together: "${stem}" + "${verb.endings[pIdx]}" = "${answer}".`
-    ],
-    answer
-  };
+      `Regular -${type} verb: drop <b>-${type}</b> to get the stem <b>${stem}-</b>.`,
+      `-${type} endings: ${ENDINGS[type].map(e => "-" + e).join(", ")}. For ${pronouns[i][0]}: <b>-${end}</b>.`,
+      `${stem} + ${end} = …`
+    ]
+  });
 }
-
-/* ============================ topics / registry ============================ */
-const TOPICS = {
-  colors:   { label: "Vocabulary: Colors",       gens: [() => genVocabDrill(colors, "Colors")] },
-  animals:  { label: "Vocabulary: Animals",      gens: [() => genVocabDrill(animals, "Animals")] },
-  food:     { label: "Vocabulary: Food & Drink", gens: [() => genVocabDrill(food, "Food & Drink")] },
-  family:   { label: "Vocabulary: Family",       gens: [() => genVocabDrill(family, "Family")] },
-  house:    { label: "Vocabulary: Home",         gens: [() => genVocabDrill(houseWords, "Around the House")] },
-  clothing: { label: "Vocabulary: Clothing",     gens: [() => genVocabDrill(clothing, "Clothing")] },
-  phrases:  { label: "Common Phrases",           gens: [genPhrase] },
-  numbers:  { label: "Numbers (0–100)",          gens: [genNumber] },
-  calendar: { label: "Days & Months",            gens: [genCalendar] },
-  articles: { label: "Grammar: el / la",         gens: [genArticle] },
-  verbs:    { label: "Verb Conjugation",         gens: [genIrregularVerb, genRegularVerb] }
+const irregularVerbs = {
+  ser:   ["to be (traits, identity)", ["soy","eres","es","somos","son"]],
+  estar: ["to be (location, feelings)", ["estoy","estás","está","estamos","están"]],
+  ir:    ["to go", ["voy","vas","va","vamos","van"]],
+  tener: ["to have", ["tengo","tienes","tiene","tenemos","tienen"]],
+  venir: ["to come", ["vengo","vienes","viene","venimos","vienen"]],
+  decir: ["to say", ["digo","dices","dice","decimos","dicen"]],
+  hacer: ["to do / make", ["hago","haces","hace","hacemos","hacen"]],
+  poner: ["to put", ["pongo","pones","pone","ponemos","ponen"]],
+  salir: ["to leave / go out", ["salgo","sales","sale","salimos","salen"]],
+  ver:   ["to see", ["veo","ves","ve","vemos","ven"]],
+  saber: ["to know (facts)", ["sé","sabes","sabe","sabemos","saben"]],
+  conocer: ["to know (people, places)", ["conozco","conoces","conoce","conocemos","conocen"]]
 };
+function genIrregularVerb() {
+  const verb = randChoice(Object.keys(irregularVerbs));
+  const [en, forms] = irregularVerbs[verb];
+  const i = randInt(0, 4);
+  const goVerb = ["hacer","poner","salir","tener","venir","decir"].includes(verb);
+  return conj({
+    category: "Present · irregular",
+    verb, en, tense: "present", pronoun: pronouns[i], answer: forms[i],
+    hints: [
+      goVerb ? `${verb} is a “yo-go” verb: the yo form ends in <b>-go</b>${verb === "tener" || verb === "venir" || verb === "decir" ? ", and it also stem-changes in the other forms" : ""}.`
+        : verb === "conocer" ? "conocer is regular except yo, which ends in <b>-zco</b>."
+        : verb === "saber" || verb === "ver" ? `${verb} is only irregular in the yo form.`
+        : `${verb} is fully irregular — memorize the whole set.`,
+      `The full set: ${formTable(pronouns, forms)}`
+    ]
+  });
+}
+const stemVerbs = {
+  querer:   ["to want", "e→ie", ["quiero","quieres","quiere","queremos","quieren"]],
+  pensar:   ["to think", "e→ie", ["pienso","piensas","piensa","pensamos","piensan"]],
+  empezar:  ["to begin", "e→ie", ["empiezo","empiezas","empieza","empezamos","empiezan"]],
+  preferir: ["to prefer", "e→ie", ["prefiero","prefieres","prefiere","preferimos","prefieren"]],
+  poder:    ["to be able to", "o→ue", ["puedo","puedes","puede","podemos","pueden"]],
+  dormir:   ["to sleep", "o→ue", ["duermo","duermes","duerme","dormimos","duermen"]],
+  volver:   ["to return", "o→ue", ["vuelvo","vuelves","vuelve","volvemos","vuelven"]],
+  almorzar: ["to eat lunch", "o→ue", ["almuerzo","almuerzas","almuerza","almorzamos","almuerzan"]],
+  jugar:    ["to play (a game/sport)", "u→ue", ["juego","juegas","juega","jugamos","juegan"]],
+  pedir:    ["to ask for / order", "e→i", ["pido","pides","pide","pedimos","piden"]],
+  servir:   ["to serve", "e→i", ["sirvo","sirves","sirve","servimos","sirven"]]
+};
+function genStemVerb() {
+  const verb = randChoice(Object.keys(stemVerbs));
+  const [en, change, forms] = stemVerbs[verb];
+  const i = randInt(0, 4);
+  return conj({
+    category: `Present · stem-changing (${change})`,
+    verb, en, tense: "present", pronoun: pronouns[i], answer: forms[i],
+    hints: [
+      `${verb} is a <b>${change}</b> “boot” verb: the stem changes in every form <b>except nosotros</b>.`,
+      i === 3 ? "This is the nosotros form, so there's no stem change." : `Change the stem (${change}), then add the regular -${verb.slice(-2)} ending.`,
+      `The full set: ${formTable(pronouns, forms)}`
+    ]
+  });
+}
 
-/* ============================ app state ============================ */
-let current = null;
-let hintsShown = 0;
-let answerShown = false;
-let timerStart = null;
-let timerInterval = null;
-let stats = { seen: 0, correct: 0, streak: 0, best: 0, totalTime: 0, timedCount: 0 };
-
-const filterGrid = document.getElementById('filterGrid');
-Object.entries(TOPICS).forEach(([key, t]) => {
-  const label = document.createElement('label');
-  label.innerHTML = `<input type="checkbox" checked data-topic="${key}"> ${t.label}`;
-  filterGrid.appendChild(label);
+/* ============================ topics ============================ */
+Drill.init({
+  id: "s1",
+  topics: {
+    colors:    { label: "Vocab: Colors",         gens: [() => vocab(colors, "Colors")] },
+    animals:   { label: "Vocab: Animals",        gens: [() => vocab(animals, "Animals")] },
+    food:      { label: "Vocab: Food & Drink",   gens: [() => vocab(food, "Food & Drink")] },
+    family:    { label: "Vocab: Family",         gens: [() => vocab(family, "Family")] },
+    house:     { label: "Vocab: Home",           gens: [() => vocab(houseWords, "Home")] },
+    clothing:  { label: "Vocab: Clothing",       gens: [() => vocab(clothing, "Clothing")] },
+    phrases:   { label: "Common Phrases",        gens: [() => vocab(phrases, "Common Phrases")] },
+    numbers:   { label: "Numbers (0–100)",       gens: [genNumber] },
+    calendar:  { label: "Days & Months",         gens: [genCalendar] },
+    articles:  { label: "Grammar: el / la",      gens: [genArticle] },
+    questions: { label: "Grammar: Question words", gens: [genQuestion] },
+    gustar:    { label: "Grammar: Gustar",       gens: [genGustar] },
+    regular:   { label: "Verbs: Regular present", gens: [genRegularVerb] },
+    irregular: { label: "Verbs: Irregular present", gens: [genIrregularVerb] },
+    stem:      { label: "Verbs: Stem-changing",  gens: [genStemVerb] }
+  }
 });
-
-function activeGenerators() {
-  const checked = [...filterGrid.querySelectorAll('input[type=checkbox]:checked')].map(cb => cb.dataset.topic);
-  let pool = [];
-  checked.forEach(key => { pool = pool.concat(TOPICS[key].gens); });
-  if (pool.length === 0) {
-    Object.values(TOPICS).forEach(t => pool = pool.concat(t.gens));
-  }
-  return pool;
-}
-
-function fmtTime(sec) {
-  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
-  return `${m}:${s.toString().padStart(2, '0')}`;
-}
-
-function updateStatsUI() {
-  document.getElementById('statSeen').textContent = stats.seen;
-  document.getElementById('statCorrect').textContent = stats.correct;
-  document.getElementById('statStreak').textContent = stats.streak;
-  document.getElementById('statBest').textContent = stats.best;
-  document.getElementById('statAvg').textContent = stats.timedCount ? fmtTime(stats.totalTime / stats.timedCount) : '–';
-}
-
-function startTimer() {
-  timerStart = Date.now();
-  const el = document.getElementById('timerDisplay');
-  el.classList.add('running');
-  clearInterval(timerInterval);
-  timerInterval = setInterval(() => {
-    el.textContent = fmtTime((Date.now() - timerStart) / 1000);
-  }, 250);
-}
-function stopTimer() {
-  clearInterval(timerInterval);
-  document.getElementById('timerDisplay').classList.remove('running');
-  return timerStart ? (Date.now() - timerStart) / 1000 : 0;
-}
-
-function newProblem() {
-  const pool = activeGenerators();
-  const gen = randChoice(pool);
-  current = gen();
-  hintsShown = 0;
-  answerShown = false;
-
-  document.getElementById('catBadge').textContent = current.category.replace(/&middot;/g, '·');
-  document.getElementById('problemText').innerHTML = current.prompt;
-  document.getElementById('hintArea').innerHTML = '';
-  document.getElementById('assessArea').style.display = 'none';
-
-  const hintBtn = document.getElementById('hintBtn');
-  hintBtn.disabled = false;
-  hintBtn.textContent = 'Show Hint (1/3)';
-  document.getElementById('answerBtn').disabled = false;
-  document.getElementById('answerBtn').textContent = 'Show Answer';
-
-  startTimer();
-}
-
-function showNextHint() {
-  if (!current || hintsShown >= current.hints.length) return;
-  const box = document.createElement('div');
-  box.className = 'hint-box';
-  box.innerHTML = `<span class="hnum">Hint ${hintsShown + 1}:</span>${current.hints[hintsShown]}`;
-  document.getElementById('hintArea').appendChild(box);
-  hintsShown++;
-  const hintBtn = document.getElementById('hintBtn');
-  if (hintsShown >= current.hints.length) {
-    hintBtn.disabled = true;
-    hintBtn.textContent = 'No more hints';
-  } else {
-    hintBtn.textContent = `Show Hint (${hintsShown + 1}/${current.hints.length})`;
-  }
-}
-
-function revealAnswer() {
-  if (!current || answerShown) return;
-  answerShown = true;
-  const box = document.createElement('div');
-  box.className = 'answer-box';
-  box.innerHTML = `<span class="albl">Answer:</span>${current.answer}`;
-  document.getElementById('hintArea').appendChild(box);
-  document.getElementById('answerBtn').disabled = true;
-  document.getElementById('answerBtn').textContent = 'Answer shown';
-  document.getElementById('assessArea').style.display = 'flex';
-  stopTimer();
-}
-
-function markResult(correct) {
-  const elapsed = timerStart ? (Date.now() - timerStart) / 1000 : 0;
-  stats.seen++;
-  stats.totalTime += elapsed;
-  stats.timedCount++;
-  if (correct) {
-    stats.correct++;
-    stats.streak++;
-    if (stats.streak > stats.best) stats.best = stats.streak;
-  } else {
-    stats.streak = 0;
-  }
-  updateStatsUI();
-  newProblem();
-}
-
-document.getElementById('hintBtn').addEventListener('click', showNextHint);
-document.getElementById('answerBtn').addEventListener('click', revealAnswer);
-document.getElementById('skipBtn').addEventListener('click', () => { stopTimer(); newProblem(); });
-document.getElementById('rightBtn').addEventListener('click', () => markResult(true));
-document.getElementById('wrongBtn').addEventListener('click', () => markResult(false));
-filterGrid.addEventListener('change', () => { /* filters apply to the next problem automatically */ });
-
-updateStatsUI();
-newProblem();
 </script>
 </body>
 </html>
